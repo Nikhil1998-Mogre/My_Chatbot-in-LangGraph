@@ -10,3 +10,8 @@
 # Observability using Langsmith
 
 <img width="895" height="422" alt="image" src="https://github.com/user-attachments/assets/da1a25ef-3e8f-4084-9397-4ea1368e5a0b" />
+
+
+# Adding tool call
+
+<img width="794" height="442" alt="image" src="https://github.com/user-attachments/assets/fd5903be-91d0-4693-af7c-9f33c46d60cf" />
