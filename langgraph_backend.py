@@ -19,15 +19,15 @@ llm = ChatOpenAI(
 
 class ChatState(TypedDict):
 
-    message: Annotated[list[BaseMessage], add_messages]
+    messages: Annotated[list[BaseMessage], add_messages]
 
 
 def chat_node(state):
-    message = state['message']
+    messages = state['messages']
 
-    response = llm.invoke(message)
+    response = llm.invoke(messages)
 
-    return {'message': [response]}
+    return {'messages': [response]}
 
 checkpointer = InMemorySaver()
 
