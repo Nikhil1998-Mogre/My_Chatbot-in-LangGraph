@@ -108,6 +108,7 @@ if user_input:
     with st.chat_message('user'):
         st.text(user_input)
 
+    # add to make chats come in same thread in Langsmith
     CONFIG = {
         "configurable": {"thread_id": st.session_state["thread_id"]},
         "metadata": {
