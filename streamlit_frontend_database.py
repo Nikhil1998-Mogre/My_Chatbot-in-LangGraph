@@ -24,6 +24,29 @@ def load_conversation(thread_id):
     # Check if messages key exists in state values, return empty list if not
     return state.values.get('messages', [])
 
+# CHANGE 1: add these two functions (title helpers)
+def make_title(text, max_len=30):
+    text = " ".join(text.split())          # remove newlines / extra spaces
+    return text if len(text) <= max_len else text[:max_len].rstrip() + "..."
+
+def get_thread_title(thread_id):
+    titles = st.session_state['thread_titles']
+
+    if thread_id in titles:
+        return titles[thread_id]
+
+    # older thread (loaded from DB): use its first user message
+    messages = load_conversation(thread_id)
+    first_user_msg = next(
+        (m.content for m in messages if isinstance(m, HumanMessage)), None
+    )
+
+    if first_user_msg is None:
+        return "New Chat"                  # empty chat, don't cache
+
+    titles[thread_id] = make_title(first_user_msg)
+    return titles[thread_id]
+
 
 # **************************************** Session Setup ******************************
 if 'message_history' not in st.session_state:
@@ -34,6 +57,10 @@ if 'thread_id' not in st.session_state:
 
 if 'chat_threads' not in st.session_state:
     st.session_state['chat_threads'] = retrieve_all_threads()
+
+# CHANGE 2: add this block (title storage)
+if 'thread_titles' not in st.session_state:
+    st.session_state['thread_titles'] = {}
 
 add_thread(st.session_state['thread_id'])
 
@@ -48,7 +75,8 @@ if st.sidebar.button('New Chat'):
 st.sidebar.header('My Conversations')
 
 for thread_id in st.session_state['chat_threads'][::-1]:
-    if st.sidebar.button(str(thread_id)):
+    # CHANGE 3: button label is now the title, and a unique key is added
+    if st.sidebar.button(get_thread_title(thread_id), key=f"thread_{thread_id}"):
         st.session_state['thread_id'] = thread_id
         messages = load_conversation(thread_id)
 
@@ -80,8 +108,6 @@ if user_input:
     with st.chat_message('user'):
         st.text(user_input)
 
-    #CONFIG = {'configurable': {'thread_id': st.session_state['thread_id']}}
-
     CONFIG = {
         "configurable": {"thread_id": st.session_state["thread_id"]},
         "metadata": {
@@ -90,7 +116,6 @@ if user_input:
         "run_name": "chat_turn",
     }
 
-    # first add the message to message_history
     with st.chat_message('assistant'):
 
         ai_message = st.write_stream(
@@ -102,3 +127,8 @@ if user_input:
         )
 
     st.session_state['message_history'].append({'role': 'assistant', 'content': ai_message})
+
+    # CHANGE 4: add this block at the very end (name chat after first message)
+    if st.session_state['thread_id'] not in st.session_state['thread_titles']:
+        st.session_state['thread_titles'][st.session_state['thread_id']] = make_title(user_input)
+        st.rerun()
